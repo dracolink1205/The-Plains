@@ -1,7 +1,7 @@
 # The-Plains
-C'est un projet basé sur La Plaine, j'admire ce projet c'est pour ça que je fait le mien, je vais rework le jeu entièrement, avec de nouvelles textures !
+C'est un projet basé sur La Plaine, il est fait pour proposer des versions modifiées du jeu, meilleures, et avec un look différent.
 
 Le but du projet est de proposer des versions améliorés du jeu, avec de nouveaux graphismes, mais aussi des corrections de bugs majeures.
 Ce projet utilise lui aussi de l'IA uniquement pour le code du jeu.
 
-Je fait donc ce projet car c'est fun, mais aussi car j'ai grave envie de travailler sur le projet de La Plaine !
+Plus d'infos plus tard
