@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Plains 0.1.0.0 — Armures ! — Menu</title>
+    <link rel="stylesheet" href="/static/css/menu/menu.css">
+</head>
+<body>
+
+    <div id="bg-slideshow"></div>
+
+    <div id="main-menu">
+        <h1>The Plains</h1>
+        <p class="subtitle">The first version</p>
+
+        <div class="menu-container">
+            <button id="btn-play" class="btn-menu primary">JOUER</button>
+            <button id="btn-settings" class="btn-menu">PARAMÈTRES</button>
+            <button id="btn-skins" class="btn-menu">SKINS</button>
+            <button id="btn-texture-packs" class="btn-menu">PACKS D'ASSETS</button>
+            <button id="btn-mods" class="btn-menu">MODS</button>
+            <button id="btn-controls" class="btn-menu">COMMANDES</button>
+            <button id="btn-download" class="btn-menu">DOWNLOAD LATEST VERSION (.EXE)</button>
+        </div>
+
+        
+        <div id="skins-modal" class="modal skins-modal">
+            <div class="modal-header"><h3>Choisir un skin</h3><button id="btn-close-skins" class="modal-close" aria-label="Fermer">X</button></div>
+            <div class="skin-picker-layout">
+                <div class="skin-preview-wrap"><canvas id="skin-preview-canvas" width="300" height="340"></canvas><p id="skin-preview-name">Paul 1</p><small>Fais glisser pour tourner le modèle</small></div>
+                <div class="skin-picker-side"><p>Variantes de Paul disponibles</p><div id="skin-grid" class="skin-grid"></div><p class="setting-description">Le skin sélectionné sera utilisé au prochain lancement d'un monde.</p></div>
+            </div>
+            <div class="world-actions"><button id="btn-skins-done" class="btn-menu small primary">VALIDER</button></div>
+        </div>
+
+        <div id="worlds-modal" class="modal world-modal">
+            <div class="modal-header">
+                <h3>Sélection du monde</h3>
+                <button id="btn-close-worlds" class="modal-close">X</button>
+            </div>
+
+            <div id="world-list" class="world-list">
+                <div class="world-empty">Chargement des mondes...</div>
+            </div>
+
+            <div class="world-actions">
+                <button id="btn-new-world" class="btn-menu small">NOUVEAU MONDE</button>
+                <button id="btn-back-worlds" class="btn-menu small">RETOUR</button>
+            </div>
+        </div>
+
+        
+        <div id="create-world-modal" class="modal world-modal">
+            <div class="modal-header">
+                <h3>Créer un monde</h3>
+                <button id="btn-close-create" class="modal-close">X</button>
+            </div>
+
+            <div class="setting-item">
+                <label for="world-name">Nom du monde :</label>
+                <input type="text" id="world-name" maxlength="64" placeholder="Mon nouveau monde">
+            </div>
+
+            <div class="setting-item">
+                <label for="world-seed">Seed :</label>
+                <input type="text" id="world-seed" maxlength="128" placeholder="Aléatoire">
+                <small>Laisse vide pour générer une seed aléatoire différente pour ce monde.</small>
+            </div>
+
+            <div class="setting-item"><label><input type="checkbox" id="world-structures" checked> Générer les structures</label></div>
+            <div id="lp-world-creation-options"></div>
+            <div id="create-world-error" class="world-error"></div>
+
+            <div class="world-actions">
+                <button id="btn-create-world" class="btn-menu small primary">CRÉER</button>
+                <button id="btn-cancel-create" class="btn-menu small">ANNULER</button>
+            </div>
+        </div>
+
+        
+        <div id="settings-modal" class="modal">
+            <h3>Monde & Performances</h3>
+
+            <div class="setting-item">
+                <label for="render-distance">Distance d'affichage (Chunks, maximum 100) : <span id="render-val">3</span></label>
+                <input type="range" id="render-distance" min="1" max="100" value="6">
+                <small>Les grandes distances peuvent demander beaucoup de mémoire et de puissance. Les chunks sont générés progressivement.</small>
+            </div>
+
+            <div class="setting-item">
+                <label for="fps-limit-select">Limite de FPS :</label>
+                <select id="fps-limit-select">
+                    <option value="24">24 FPS</option>
+                    <option value="30">30 FPS</option>
+                    <option value="45">45 FPS</option>
+                    <option value="60">60 FPS</option>
+                    <option value="80">80 FPS</option>
+                    <option value="100">100 FPS</option>
+                    <option value="120">120 FPS</option>
+                    <option value="240">240 FPS</option>
+                    <option value="max">Illimité</option>
+                </select>
+            </div>
+
+            <div class="setting-item">
+                <label for="graphics-quality-select">Qualité graphique :</label>
+                <select id="graphics-quality-select">
+                    <option value="low">Faible — priorité aux performances</option>
+                    <option value="medium">Moyenne — équilibrée</option>
+                    <option value="high">Max — image plus nette, plus gourmande</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <label for="resolution-select">Résolution graphique :</label>
+                <select id="resolution-select">
+                    <option value="auto">Auto (Écran Natif)</option>
+                    <option value="480p">480p (Très fluide)</option>
+                    <option value="720p">720p (HD)</option>
+                    <option value="1080p">1080p (Full HD)</option>
+                    <option value="2k">2K (1440p)</option>
+                    <option value="4k">4K (2160p)</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <label for="resolution-scale-select">Resolution Scale : <span id="resolution-scale-value">100%</span></label>
+                <input type="range" id="resolution-scale-select" min="50" max="150" step="5" value="100">
+                <small>Réduit la résolution de rendu pour gagner en fluidité, ou l'augmente pour une image plus nette.</small>
+            </div>
+            <div class="setting-item">
+                <label for="auto-resolution-toggle"><input type="checkbox" id="auto-resolution-toggle" checked> Ajuster automatiquement la résolution</label>
+                <small>En mode Auto, baisse la résolution si le jeu ralentit et la remonte quand les performances reviennent.</small>
+            </div>
+            <div class="setting-item">
+                <label for="chunk-budget-select">Budget maximal de génération des chunks par image : <span id="chunk-budget-value">2,5 ms</span></label>
+                <input type="range" id="chunk-budget-select" min="0.5" max="6" step="0.5" value="2.5">
+                <small>Un budget bas limite les saccades pendant la génération ; un budget haut charge le monde plus vite. Le jeu le réduit automatiquement si les FPS baissent.</small>
+            </div>
+
+            <hr class="divider">
+            <h3>Paramètres des mods</h3>
+            <p class="setting-description">Les réglages des mods compatibles avec le menu apparaissent ici.</p>
+            <div id="lp-mod-settings-container" class="mod-settings-container">
+                <p id="lp-mod-settings-empty" class="setting-description">Chargement des paramètres des mods…</p>
+            </div>
+
+            <hr class="divider">
+            <h3>Effets visuels</h3>
+
+            <div class="setting-item">
+                <label><input type="checkbox" id="cloud-toggle-menu" checked> Afficher les nuages 3D</label>
+            </div>
+            <div class="setting-item">
+                <label><input type="checkbox" id="vignette-toggle-menu" checked> Vignette rouge de dégâts</label>
+            </div>
+            <div class="setting-item">
+                <label><input type="checkbox" id="shaders-toggle-menu" checked> Ambiance des biomes et brouillard</label>
+            </div>
+
+            <hr class="divider">
+            <h3>Réglages Audio</h3>
+
+            <div class="setting-item">
+                <label for="vol-master">Volume Général : <span id="vol-master-val">80%</span></label>
+                <input type="range" id="vol-master" min="0" max="100" value="80">
+            </div>
+            <div class="setting-item">
+                <label for="vol-music">Musique d'ambiance : <span id="vol-music-val">50%</span></label>
+                <input type="range" id="vol-music" min="0" max="100" value="50">
+            </div>
+            <div class="setting-item">
+                <label for="vol-sfx">Effets Sonores (SFX) : <span id="vol-sfx-val">80%</span></label>
+                <input type="range" id="vol-sfx" min="0" max="100" value="80">
+            </div>
+        </div>
+
+        
+        <div id="texture-packs-modal" class="modal resource-modal">
+            <div class="modal-header">
+                <h3>Packs d'assets</h3>
+                <button id="btn-close-texture-packs" class="modal-close" aria-label="Fermer">X</button>
+            </div>
+            <p class="resource-help">Choisis un pack pour remplacer les textures et les sons du jeu. Les ressources manquantes restent celles du jeu. Le choix sera appliqué au prochain lancement du monde.</p>
+            <div id="texture-pack-list" class="resource-list"><div class="world-empty">Chargement des packs…</div></div>
+            <div class="world-actions"><button id="btn-refresh-texture-packs" class="btn-menu small">ACTUALISER</button><button id="btn-back-texture-packs" class="btn-menu small">RETOUR</button></div>
+        </div>
+
+        <div id="mods-modal" class="modal resource-modal">
+            <div class="modal-header">
+                <h3>Gestionnaire de mods</h3>
+                <button id="btn-close-mods" class="modal-close" aria-label="Fermer">X</button>
+            </div>
+            <p class="resource-help">Les changements d’activation sont pris en compte au prochain lancement d’une partie. N’installe que des mods de confiance.</p>
+            <div id="mod-list" class="resource-list"><div class="world-empty">Chargement des mods…</div></div>
+            <div class="world-actions"><button id="btn-refresh-mods" class="btn-menu small">ACTUALISER</button><button id="btn-back-mods" class="btn-menu small">RETOUR</button></div>
+        </div>
+
+        
+
+        <div id="download-modal" class="modal">
+            <div class="modal-header"><h3>Download latest version en .exe</h3><button id="btn-close-download" class="modal-close" aria-label="Fermer">X</button></div>
+            <div style="display:flex;justify-content:center;overflow:auto">
+                <iframe frameborder="0" src="https://itch.io/embed/5422673?bg_color=0b2c29&amp;fg_color=137045&amp;link_color=14694b&amp;border_color=1ab49a" width="552" height="167" title="The Plains sur itch.io" style="max-width:100%;border:0"><a href="https://draco-link.itch.io/la-plaine">The Plains by DracoLink</a></iframe>
+            </div>
+        </div>
+
+        <div id="controls-modal" class="modal">
+            <h3>Contrôles</h3>
+            <ul>
+                <li><strong>Z, Q, S, D</strong> : Se déplacer</li>
+                <li><strong>Espace</strong> : Sauter</li>
+                <li><strong>Clic Gauche</strong> : Casser un bloc (récupérer)</li>
+                <li><strong>Clic Droit</strong> : Poser le bloc sélectionné</li>
+                <li><strong>Molette / 1 à 9</strong> : Sélectionner dans la Hotbar</li>
+                <li><strong>E</strong> : Ouvrir/fermer l'inventaire complet</li>
+                <li><strong>F5</strong> : Changer de vue (1re / 3e personne)</li>
+                <li><strong>Échap</strong> : Pause</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="version-tag">The Plains · V0.2.8.0 — Armures !</div>
+
+    <script src="/static/libs/three-r128.min.js"></script>
+    <script src="/static/libs/addons-r128/OrbitControls-r128.js"></script>
+    <script src="/static/js/game/core/events.js"></script>
+    <script src="/static/js/player/skin-preview.js"></script>
+    <script src="/static/js/managers/sound-manager/sound.js"></script>
+    <script src="/static/js/managers/mods/mod-loader.js"></script>
+    <!-- Externalized menu script -->
+    <script src="/static/js/menu/menu.js"></script>
+</body>
+</html>

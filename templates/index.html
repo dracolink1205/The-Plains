@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Plains 0.1.0.0 — Armures ! — En Jeu</title>
+    <link rel="stylesheet" href="/static/css/game/game.css">
+<style>
+    #loading-overlay {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.68);
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        color: #111;
+        font-family: Arial, Helvetica, sans-serif;
+        text-shadow: none;
+    }
+
+    /* Panel styled to match the in-game Settings windows. */
+    #loading-overlay .loading-box {
+        width: min(480px, 88vw);
+        padding: 24px 28px;
+        background: #c6c6c6;
+        border: 2px solid #111;
+        border-radius: 0;
+        text-align: center;
+        color: #111;
+        box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #555, 0 4px 0 #111;
+    }
+
+    #loading-overlay h2 {
+        margin: 0 0 12px;
+        font-size: clamp(20px, 4vw, 26px);
+        color: #222;
+        text-shadow: 1px 1px 0 #eee;
+    }
+
+    #loading-overlay p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.5;
+        color: #333;
+    }
+</style>
+
+</head>
+
+<body>
+
+
+<div id="loading-overlay">
+    <div class="loading-box">
+        <h2>Chargement du Monde...</h2>
+        <p id="loading-text">Détection et génération du terrain en cours...</p>
+    </div>
+</div>
+
+<div id="damage-vignette"></div>
+
+<div id="death-overlay" style="display:none;">
+    <h2>Vous êtes mort</h2>
+    <p id="death-cause">Tu as perdu tous tes cœurs.</p>
+    <button id="btn-respawn" class="btn-pause">Réapparaître</button>
+</div>
+
+<div id="crosshair"></div>
+
+<div id="fps-counter">
+    FPS: <span id="fps-val">0</span>
+</div>
+
+
+<div id="health-container"></div>
+<div id="armor-status-container" aria-label="Armure" title="Armure"></div>
+<div id="hunger-container" aria-label="Faim" title="Faim"></div>
+
+
+<div id="hotbar-container">
+    <div class="hotbar-slot active" id="slot-0">
+        <span class="slot-key">1</span>
+        <span class="slot-name"></span>
+        <span class="slot-count"></span>
+    </div>
+
+    <div class="hotbar-slot" id="slot-1">
+        <span class="slot-key">2</span>
+        <span class="slot-name"></span>
+        <span class="slot-count"></span>
+    </div>
+
+    <div class="hotbar-slot" id="slot-2">
+        <span class="slot-key">3</span>
+        <span class="slot-name"></span>
+        <span class="slot-count"></span>
+    </div>
+
+    <div class="hotbar-slot" id="slot-3">
+        <span class="slot-key">4</span>
+        <span class="slot-name"></span>
+        <span class="slot-count"></span>
+    </div>
+
+    <div class="hotbar-slot" id="slot-4">
+        <span class="slot-key">5</span>
+        <span class="slot-name"></span>
+        <span class="slot-count"></span>
+    </div>
+
+    <div class="hotbar-slot" id="slot-5">
+        <span class="slot-key">6</span>
+        <span class="slot-name"></span>
+        <span class="slot-count"></span>
+    </div>
+
+    <div class="hotbar-slot" id="slot-6">
+        <span class="slot-key">7</span>
+        <span class="slot-name"></span>
+        <span class="slot-count"></span>
+    </div>
+
+    <div class="hotbar-slot" id="slot-7">
+        <span class="slot-key">8</span>
+        <span class="slot-name"></span>
+        <span class="slot-count"></span>
+    </div>
+
+    <div class="hotbar-slot" id="slot-8">
+        <span class="slot-key">9</span>
+        <span class="slot-name"></span>
+        <span class="slot-count"></span>
+    </div>
+</div>
+
+
+<div id="inventory-panel" style="display: none;">
+    <div class="inv-box">
+        <h2>Inventaire</h2>
+        <p class="inv-hint">
+            Glisser-déposer pour organiser · Stack max : 100 ·
+            "E" ou "Échap" pour fermer
+        </p>
+        <div id="inventory-grid"></div>
+    </div>
+</div>
+
+<div id="click-overlay" style="display: none;">
+    <h2>Prêt ?</h2>
+    <button id="btn-start" class="btn-pause">
+        Cliquer pour commencer
+    </button>
+</div>
+
+<div id="pause-overlay" style="display: none;">
+    <h2>PAUSE</h2>
+
+    <div style="margin-bottom: 15px; color: white;">
+        <label for="cloud-toggle-game"
+               style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+            <input
+                type="checkbox"
+                id="cloud-toggle-game"
+                checked
+                style="cursor: pointer; width: 18px; height: 18px;">
+            Afficher les nuages 3D
+        </label>
+    </div>
+
+
+    <div style="margin-bottom: 15px; color: white;">
+        <label for="vignette-toggle-game"
+               style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+            <input
+                type="checkbox"
+                id="vignette-toggle-game"
+                checked
+                style="cursor: pointer; width: 18px; height: 18px;">
+            Vignette rouge de dégâts
+        </label>
+    </div>
+
+    <div style="margin-bottom: 15px; color: white;">
+        <label for="bob-toggle-game"
+               style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+            <input
+                type="checkbox"
+                id="bob-toggle-game"
+                checked
+                style="cursor: pointer; width: 18px; height: 18px;">
+            Balancement de caméra (marche)
+        </label>
+    </div>
+
+    <div style="margin-bottom: 15px; color: white;">
+        <label for="fireflies-toggle-game"
+               style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+            <input
+                type="checkbox"
+                id="fireflies-toggle-game"
+                checked
+                style="cursor: pointer; width: 18px; height: 18px;">
+            Lucioles nocturnes
+        </label>
+    </div>
+
+    <button id="btn-resume" class="btn-pause">
+        Reprendre
+    </button>
+
+    <a href="/" class="btn-pause">
+        Menu Principal
+    </a>
+</div>
+
+
+<script src="/static/libs/three-r128.min.js"></script>
+<script src="/static/libs/Tone-14.8.49.js"></script>
+<script src="/static/libs/PointerLockControls-r128.js"></script>
+<script src="/static/libs/addons-r128/Sky-r128.js"></script>
+<script src="/static/libs/addons-r128/ImprovedNoise-r128.js"></script>
+<script src="/static/libs/addons-r128/simplex-noise-2.4.0.js"></script>
+<script src="/static/js/game/core/events.js"></script>
+<script src="/static/js/game/core/lifecycle.js"></script>
+<script src="/static/js/game/core/update-manager.js"></script>
+<script src="/static/js/game/features/content-registry.js"></script>
+<script src="/static/js/game/features/blocks/registry.js"></script>
+<script src="/static/js/game/features/blocks/types/solid.js"></script>
+<script src="/static/js/game/features/blocks/types/liquid.js"></script>
+<script src="/static/js/game/features/blocks/types/torch.js"></script>
+<script src="/static/js/game/core/engine.js"></script>
+<script src="/static/js/managers/ressources/resource-manager.js"></script>
+<script src="/static/js/managers/mods/mod-loader.js"></script>
+<script src="/static/js/game/shaders/register.js"></script>
+<script src="/static/js/game/shaders/launcher.js"></script>
+<script src="/static/js/world/blocks/register.js"></script>
+<script src="/static/js/world/items/register.js"></script>
+<script src="/static/js/game/dimensions/register.js"></script>
+<script src="/static/js/game/dimensions/portal-decoration.js"></script>
+<script src="/static/js/world/block-ui.js"></script>
+<script src="/static/js/game/core/diagnostics.js"></script>
+<script src="/static/js/game/functions/register.js"></script>
+<script src="/static/js/game/content/yaml-loader.js"></script>
+<script>
+(function () {
+    const status = document.getElementById('loading-text');
+    const setStatus = value => { if (status) status.textContent = value; };
+    const scriptCache = new Map();
+    function loadScript(url) {
+        if (scriptCache.has(url)) return scriptCache.get(url);
+        const promise = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = url + (url.includes('?') ? '&' : '?') + 'v=20261122-animated-frames';
+            script.onload = () => resolve();
+            script.onerror = () => reject(new Error(`Impossible de charger le script : ${url}`));
+            document.head.appendChild(script);
+        });
+        scriptCache.set(url, promise);
+        return promise;
+    }
+    async function loadAll() {
+        const modulesResponse = await fetch('/api/modules');
+        if (!modulesResponse.ok) throw new Error('Impossible de récupérer la liste des modules.');
+        const modules = await modulesResponse.json();
+        const safeFiles = (files) => Array.isArray(files) ? files.filter(name => typeof name === 'string' && /^[a-zA-Z0-9_.-]+\.js$/.test(name)) : [];
+
+        setStatus('Chargement des systèmes et des comportements...');
+        for (const file of safeFiles(modules.blockBehaviors)) await loadScript(`/static/js/world/blocks/${encodeURIComponent(file)}`);
+        for (const file of safeFiles(modules.itemBehaviors)) await loadScript(`/static/js/world/items/${encodeURIComponent(file)}`);
+
+        setStatus('Chargement des blocs YAML de The Plains 0.1.0.0...');
+        await window.ThePlainsContent.loadBlocks();
+        window.itemsRegistry?.registerBlocks();
+        await window.blockRegistry?.loadCustomFiles?.(loadScript);
+        await window.itemsRegistry?.loadCustomFiles?.(loadScript);
+
+        setStatus('Chargement des recettes et systèmes d’entités...');
+        await loadScript('/static/js/game/crafts/register.js');
+        await window.craftRegistry.load();
+        await loadScript('/static/js/game/mobs/register.js');
+
+        setStatus('Chargement des biomes et dimensions YAML...');
+        await loadScript('/static/js/game/dimensions/overworld/biomes/register.js');
+        await window.ThePlainsContent.loadBiomes();
+        await window.ThePlainsContent.loadDimensions();
+
+        setStatus('Initialisation du monde...');
+        await loadScript('/static/js/world/generation.js');
+        await loadScript('/static/js/managers/sound-manager/sound.js');
+        await loadScript('/static/js/particles/particles.js');
+        await loadScript('/static/js/world/world.js');
+        await loadScript('/static/js/world/world-data.js');
+        await loadScript('/static/js/player/player.js');
+        await loadScript('/static/js/player/inventory-ui.js');
+        await loadScript('/static/js/particles/base-effects.js');
+
+        setStatus('Chargement des fonctionnalités extensibles...');
+        await loadScript('/static/js/game/features/register.js');
+        for (const file of safeFiles(modules.features)) {
+            await loadScript(`/static/js/game/features/${encodeURIComponent(file)}`);
+        }
+
+        if (window.LaPlaineModLoader) {
+            setStatus('Chargement des mods activés...');
+            const result = await window.LaPlaineModLoader.loadEnabledMods();
+            for (const failure of result.errors || []) console.warn(`[The Plains] Mod ignoré (${failure.id}) : ${failure.error}`);
+        }
+        setStatus('Démarrage du jeu...');
+        await loadScript('/static/js/main.js');
+        window.LaPlaineDiagnostics?.display?.();
+    }
+    loadAll().catch(error => {
+        console.error('[The Plains 0.1.0.0] Erreur de démarrage :', error);
+        setStatus(`Erreur de démarrage : ${error.message} (voir la console)`);
+        window.LaPlaineDiagnostics?.display?.();
+    });
+})();
+</script>
+<div id="lp-diagnostics" role="status" aria-live="polite" style="display:none;position:fixed;right:12px;bottom:12px;z-index:10020;max-width:min(520px,92vw);max-height:35vh;overflow:auto;padding:10px 12px;background:rgba(18,20,24,.94);border:1px solid #a77b35;border-radius:8px;color:#fff;font:12px/1.45 Arial,sans-serif;white-space:pre-wrap"></div>
+</body>
+</html>
