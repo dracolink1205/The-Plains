@@ -1,0 +1,6 @@
+id: 5
+name: Feuilles
+textures:
+  all: /static/assets/textures/blocks/leaves/oak_leaves.png
+transparent: true
+alphaTest: 0.5

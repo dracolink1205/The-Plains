@@ -1,0 +1,7 @@
+id: 13
+name: "Herbe Froide"
+textures:
+  top: /static/assets/textures/blocks/grass_top_cold.png
+  bottom: /static/assets/textures/blocks/dirt.png
+  sides: /static/assets/textures/blocks/grass_side_cold.png
+transparent: false

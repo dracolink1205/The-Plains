@@ -1,0 +1,7 @@
+id: 8
+name: Pissenlit
+textures:
+  all: /static/assets/textures/blocks/naturals/flowers/dandelion.png
+transparent: true
+alphaTest: 0.5
+isPlant: true

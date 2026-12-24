@@ -1,0 +1,2 @@
+/* Contact damage configured through damage-per-sec. */
+window.blockBehaviorRegistry?.register('damage', { description: "Dégâts de contact configurés par damage-per-sec.", onContact(context) { const rate = Number(context.block?.damagePerSec) || 0; const delta = Math.max(0, Number(context.delta) || 0); if (rate > 0 && delta > 0 && typeof context.player?.takeDamage === 'function') context.player.takeDamage(rate * delta); } });

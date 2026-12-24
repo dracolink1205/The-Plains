@@ -1,0 +1,7 @@
+id: 7
+name: Rose
+textures:
+  all: /static/assets/textures/blocks/naturals/flowers/rose.png
+transparent: true
+alphaTest: 0.5
+isPlant: true

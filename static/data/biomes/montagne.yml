@@ -1,0 +1,25 @@
+id: montagne
+name: Montagne
+surfaceBlock: 1
+subSurfaceBlock: 1
+stoneBlock: 1
+baseHeight: 32
+elevationScale: 28
+detailScale: 6
+criteria:
+  altitude:
+    min: 28
+    max: 128
+  vegetation:
+    min: -1
+    max: 1
+  temperature:
+    min: -0.8
+    max: 0.7
+  humidity:
+    min: -1
+    max: 1
+functions:
+  generateDecorations:
+    id: biome.montagne.decorations
+    file: biomes/montagne.js

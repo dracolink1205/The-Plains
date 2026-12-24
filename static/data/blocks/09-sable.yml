@@ -1,0 +1,5 @@
+id: 9
+name: Sable
+textures:
+  all: /static/assets/textures/blocks/sands/sand.png
+transparent: false

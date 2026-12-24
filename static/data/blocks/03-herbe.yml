@@ -1,0 +1,7 @@
+id: 3
+name: Herbe
+textures:
+  top: /static/assets/textures/blocks/grass_top.png
+  bottom: /static/assets/textures/blocks/dirt.png
+  sides: /static/assets/textures/blocks/grass_side.png
+transparent: false

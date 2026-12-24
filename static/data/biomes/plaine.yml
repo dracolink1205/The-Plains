@@ -1,0 +1,25 @@
+id: plaine
+name: Plaine
+surfaceBlock: 3
+subSurfaceBlock: 2
+stoneBlock: 1
+baseHeight: 18
+elevationScale: 10
+detailScale: 2
+criteria:
+  altitude:
+    min: 12
+    max: 38
+  vegetation:
+    min: 0.18
+    max: 1
+  temperature:
+    min: -0.35
+    max: 0.55
+  humidity:
+    min: -0.45
+    max: 0.45
+functions:
+  generateDecorations:
+    id: biome.plaine.decorations
+    file: biomes/plaine.js

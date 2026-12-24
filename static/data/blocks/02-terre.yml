@@ -1,0 +1,5 @@
+id: 2
+name: Terre
+textures:
+  all: /static/assets/textures/blocks/dirt.png
+transparent: false

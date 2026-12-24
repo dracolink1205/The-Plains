@@ -1,0 +1,5 @@
+id: 12
+name: Neige
+textures:
+  all: /static/assets/textures/blocks/neige.png
+transparent: false

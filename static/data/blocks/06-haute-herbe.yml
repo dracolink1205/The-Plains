@@ -1,0 +1,7 @@
+id: 6
+name: "Haute Herbe"
+textures:
+  all: /static/assets/textures/blocks/naturals/grass/tall_grass.png
+transparent: true
+alphaTest: 0.5
+isPlant: true

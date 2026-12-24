@@ -1,0 +1,6 @@
+id: overworld
+name: "The Plains"
+biomeRegistry: overworldBiomeRegistry
+access:
+  id: dimension.overworld.access
+  file: dimensions/overworld-access.js

@@ -1,0 +1,8 @@
+id: 10
+name: Cactus
+textures:
+  top: /static/assets/textures/blocks/cactus/cactus_top.png
+  bottom: /static/assets/textures/blocks/cactus/cactus_bottom.png
+  sides: /static/assets/textures/blocks/cactus/cactus_side.png
+transparent: true
+alphaTest: 0.5
