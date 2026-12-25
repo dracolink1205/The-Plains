@@ -447,7 +447,7 @@
             const payload = {
                 dimension,
                 ...player.serializeState(),
-                skin: localStorage.getItem('laPlaine.selectedSkin') || 'Paul1.png'
+                skin: localStorage.getItem('laPlaine.selectedSkin') || 'base:Paul.png'
             };
 
             world.savedPlayerStates.set(dimension, payload);

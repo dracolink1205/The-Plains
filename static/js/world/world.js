@@ -188,7 +188,7 @@ class World {
             const img = new Image();
             img.onload = () => resolve([path, img]);
             img.onerror = () => { console.warn('Texture introuvable :', path); resolve([path, null]); };
-            img.src = path;
+            Promise.resolve(window.LaPlaineResources?.resolveTextureUrlAsync?.(path) || window.LaPlaineResources?.resolveTextureUrl?.(path) || path).then(url => { img.src = url; }).catch(() => { img.src = path; });
         }));
         return Promise.all(jobs).then(list => new Map(list));
     }
@@ -200,7 +200,7 @@ class World {
             const sheetPath = path.replace(/\.gif(?=[?#]|$)/i, '.frames.png');
             image.onload = () => resolve([path, image]);
             image.onerror = () => { console.warn('Spritesheet animée introuvable :', sheetPath); resolve([path, null]); };
-            image.src = sheetPath;
+            Promise.resolve(window.LaPlaineResources?.resolveTextureUrlAsync?.(sheetPath) || window.LaPlaineResources?.resolveTextureUrl?.(sheetPath) || sheetPath).then(url => { image.src = url; }).catch(() => { image.src = sheetPath; });
         }))).then(entries => new Map(entries));
     }
 

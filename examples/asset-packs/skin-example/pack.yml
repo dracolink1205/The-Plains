@@ -1,0 +1,6 @@
+id: example_skin_pack
+name: Example Skin Pack
+version: 1.0.0
+author: The Plains Community
+description: Exemple minimal de pack ajoutant des skins.
+pack-type: skin

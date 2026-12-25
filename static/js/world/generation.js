@@ -181,8 +181,8 @@ const Generation = {
     },
     computeHeight(world, biome, x, z) {
         if (!CORE_BIOME_IDS.has(biome?.id)) {
-            const elevation = world.perlin.noise(x * 0.03, z * 0.03) * biome.elevationScale;
-            const detail = world.perlin.noise(x * 0.1, z * 0.1) * biome.detailScale;
+            const elevation = world.perlin.noise(x * 0.012, z * 0.012) * biome.elevationScale;
+            const detail = world.perlin.noise(x * 0.045, z * 0.045) * biome.detailScale * 0.45;
             return Math.max(2, Math.min(world.maxHeight - 12, Math.floor(biome.baseHeight + elevation + detail)));
         }
         const noise = world.perlin.noise;
@@ -191,14 +191,14 @@ const Generation = {
         const smooth = (a, b, value) => { const t = Math.max(0, Math.min(1, (value - a) / (b - a))); return t * t * (3 - 2 * t); };
         const mountainWeight = smooth(0.40, 0.62, continental) * (1 - smooth(0.32, 0.52, temperature));
         const broad3D = world.simplex3D
-            ? world.simplex3D.noise3D(x * 0.0028, 17.31, z * 0.0028) * 2.4
+            ? world.simplex3D.noise3D(x * 0.0018, 17.31, z * 0.0018) * 3.2
             : noise.call(world.perlin, x * 0.0028, z * 0.0028) * 2.4;
         const hills = (world.simplex3D
-            ? world.simplex3D.noise3D(x * 0.009, 53.7, z * 0.009)
-            : noise.call(world.perlin, x * 0.009, z * 0.009)) * (3.2 + mountainWeight * 7.5);
+            ? world.simplex3D.noise3D(x * 0.005, 53.7, z * 0.005)
+            : noise.call(world.perlin, x * 0.005, z * 0.005)) * (2.5 + mountainWeight * 5.2);
         const detail = (world.improvedNoise
             ? world.improvedNoise.noise(x * 0.032 + world.caveNoiseOffset.x, 29.4, z * 0.032 + world.caveNoiseOffset.z)
-            : noise.call(world.perlin, x * 0.032, z * 0.032)) * 1.35;
+            : noise.call(world.perlin, x * 0.032, z * 0.032)) * 0.55;
         const landHeight = 18 + broad3D + hills + detail + mountainWeight * 1.2;
         const oceanFloor = world.seaLevel - 6 + noise.call(world.perlin, x * 0.006, z * 0.006) * 1.2;
         const oceanBlend = smooth(-0.22, -0.50, continental);
@@ -271,9 +271,27 @@ const Generation = {
                 }
             }
         }
+        // Filtre spatial 3x3 pondéré, échantillonné dans les chunks voisins aussi :
+        // les frontières restent alignées et les crêtes/pics isolés sont adoucis.
+        const rawHeights = heights.slice();
+        for (let lz = 0; lz < 16; lz++) {
+            for (let lx = 0; lx < 16; lx++) {
+                let weighted = 0, total = 0;
+                for (let oz = -1; oz <= 1; oz++) for (let ox = -1; ox <= 1; ox++) {
+                    const wx = startX + lx + ox, wz = startZ + lz + oz;
+                    const neighborBiome = world.biomeRegistry.getBiomeAt(wx, wz, world.perlin);
+                    const nh = this.computeHeight(world, neighborBiome, wx, wz);
+                    const weight = (ox === 0 && oz === 0) ? 4 : (ox === 0 || oz === 0) ? 2 : 1;
+                    weighted += nh * weight; total += weight;
+                }
+                heights[(lz << 4) | lx] = Math.max(2, Math.min(world.maxHeight - 12, Math.round(weighted / total)));
+            }
+        }
+        maxY = 0;
+        for (const value of heights) if (value > maxY) maxY = value;
         chunk.maxY = maxY;
 
-        // Aucun minerai supplémentaire : les blocs disponibles restent ceux de la 0.1.0.0.
+        // Terrain lissé : calcul de hauteur cohérent à travers les frontières de chunks.
 
         for (let lz = 0; lz < 16; lz++) for (let lx = 0; lx < 16; lx++) {
             const x = startX + lx, z = startZ + lz, col = (lz << 4) | lx;

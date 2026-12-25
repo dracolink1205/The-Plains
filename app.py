@@ -124,20 +124,37 @@ def _safe_id(value):
     """Valide un identifiant de pack/mod avant tout accès au système de fichiers."""
     return bool(value and re.fullmatch(r"[A-Za-z0-9_-]{1,80}", value))
 
-def _manifest_from_folder(folder, fallback_id):
-    manifest_path = os.path.join(folder, "manifest.json")
+def _read_pack_manifest_bytes(raw, fallback_id):
+    """Lit pack.yml (prioritaire) ou manifest.json, sans tags YAML exécutables."""
     try:
-        with open(manifest_path, "r", encoding="utf-8") as stream:
-            data = json.load(stream)
+        text = raw.decode("utf-8-sig")
+        try:
+            data = json.loads(text)
+        except ValueError:
+            data = yaml.safe_load(text)
         if not isinstance(data, dict):
             return None
+        # Accepte aussi les variantes snake_case pour faciliter la migration.
+        if "pack-type" not in data and "pack_type" in data:
+            data["pack-type"] = data["pack_type"]
+        data.setdefault("pack-type", "texture")
         data.setdefault("id", fallback_id)
         data.setdefault("name", fallback_id)
         data.setdefault("description", "")
         data.setdefault("version", "1.0.0")
         return data
-    except (OSError, ValueError, TypeError):
+    except (UnicodeError, ValueError, TypeError, yaml.YAMLError):
         return None
+
+def _manifest_from_folder(folder, fallback_id):
+    for filename in ("pack.yml", "pack.yaml", "manifest.json"):
+        manifest_path = os.path.join(folder, filename)
+        try:
+            with open(manifest_path, "rb") as stream:
+                return _read_pack_manifest_bytes(stream.read(1024 * 1024 + 1), fallback_id)
+        except OSError:
+            continue
+    return None
 
 
 def utc_now():
@@ -933,12 +950,12 @@ def list_texture_packs():
                 try:
                     with zipfile.ZipFile(path) as archive:
                         names = set(archive.namelist())
-                        manifest_name = next((n for n in ('manifest.json', 'asset_pack/manifest.json', 'texture_pack/manifest.json') if n in names), None)
+                        manifest_name = next((n for n in ('pack.yml', 'pack.yaml', 'manifest.json', 'asset_pack/manifest.json', 'texture_pack/manifest.json') if n in names), None)
                         if manifest_name:
                             manifest_info = archive.getinfo(manifest_name)
                             if manifest_info.file_size > 1024 * 1024:
                                 continue
-                            manifest = json.loads(archive.read(manifest_name).decode('utf-8'))
+                            manifest = _read_pack_manifest_bytes(archive.read(manifest_name), pack_id)
                 except (OSError, zipfile.BadZipFile, ValueError, KeyError):
                     continue
             elif os.path.isdir(path):
@@ -948,7 +965,7 @@ def list_texture_packs():
             if not _safe_id(str(manifest.get('id', pack_id))):
                 continue
             manifest.update({"id": pack_id, "built_in": False})
-            packs.append({k: manifest.get(k) for k in ("id", "name", "description", "version", "built_in")})
+            packs.append({k: manifest.get(k) for k in ("id", "name", "description", "version", "built_in", "pack-type")})
             seen.add(pack_id)
     return jsonify({"packs": packs})
 
@@ -966,12 +983,12 @@ def get_texture_pack_manifest(pack_id):
             try:
                 with zipfile.ZipFile(zip_path) as archive:
                     names = set(archive.namelist())
-                    manifest_name = next((n for n in ('manifest.json', 'asset_pack/manifest.json', 'texture_pack/manifest.json') if n in names), None)
+                    manifest_name = next((n for n in ('pack.yml', 'pack.yaml', 'manifest.json', 'asset_pack/manifest.json', 'texture_pack/manifest.json') if n in names), None)
                     if manifest_name:
                         info = archive.getinfo(manifest_name)
                         if info.file_size > 1024 * 1024:
                             abort(413)
-                        data = json.loads(archive.read(manifest_name).decode('utf-8'))
+                        data = _read_pack_manifest_bytes(archive.read(manifest_name), pack_id)
                         if isinstance(data, dict):
                             return jsonify(data)
             except (OSError, zipfile.BadZipFile, ValueError, KeyError):
@@ -980,6 +997,85 @@ def get_texture_pack_manifest(pack_id):
             data = _manifest_from_folder(folder_path, pack_id)
             if isinstance(data, dict):
                 return jsonify(data)
+    abort(404)
+
+@app.route('/api/skins')
+def list_available_skins():
+    """Catalogue les skins natifs et ceux des packs de type skin/all."""
+    skins = [{"id": "base:Paul.png", "name": "Paul", "source": "base", "url": "/static/assets/textures/player/skins/Paul.png"}]
+    for root in ASSET_PACK_DIRS:
+        if not os.path.isdir(root):
+            continue
+        for entry in sorted(os.listdir(root)):
+            pack_id = os.path.splitext(entry)[0] if entry.lower().endswith('.zip') else entry
+            if not _safe_id(pack_id):
+                continue
+            folder = os.path.join(root, entry)
+            manifest = None
+            files = []
+            try:
+                if os.path.isfile(folder) and entry.lower().endswith('.zip'):
+                    with zipfile.ZipFile(folder) as archive:
+                        names = archive.namelist()
+                        mname = next((n for n in ('pack.yml','pack.yaml','manifest.json') if n in names), None)
+                        if mname:
+                            manifest = _read_pack_manifest_bytes(archive.read(mname), pack_id)
+                        files = [n for n in names if n.lower().endswith(('.png','.jpg','.jpeg','.webp')) and ('/skins/' in '/' + n.replace('\\','/'))]
+                elif os.path.isdir(folder):
+                    manifest = _manifest_from_folder(folder, pack_id)
+                    for current, _, names in os.walk(folder):
+                        for name in names:
+                            full = os.path.join(current, name)
+                            rel = os.path.relpath(full, folder).replace('\\','/')
+                            if name.lower().endswith(('.png','.jpg','.jpeg','.webp')) and '/skins/' in '/' + rel:
+                                files.append(rel)
+            except (OSError, zipfile.BadZipFile, ValueError):
+                continue
+            kind = str((manifest or {}).get('pack-type', 'texture')).lower()
+            if kind != 'skin':
+                continue
+            for filename in files:
+                normalized = filename.replace('\\','/')
+                marker = '/skins/'
+                pos = normalized.lower().find(marker)
+                rel = normalized[pos + len(marker):] if pos >= 0 else normalized
+                if not rel or '..' in rel.split('/'):
+                    continue
+                label = os.path.splitext(os.path.basename(rel))[0]
+                skins.append({"id": f"{pack_id}:{rel}", "name": label, "source": pack_id, "url": "/api/skins/" + pack_id + "/" + "/".join(__import__('urllib.parse').parse.quote(part, safe='') for part in rel.split('/'))})
+    return jsonify({"skins": skins})
+
+@app.route('/api/skins/<pack_id>/<path:skin_path>')
+def get_pack_skin(pack_id, skin_path):
+    if not _safe_id(pack_id) or not skin_path or '\\' in skin_path or any(part in ('', '.', '..') for part in skin_path.split('/')):
+        abort(400)
+    if pack_id == 'base':
+        candidate = os.path.realpath(os.path.join(RESOURCE_DIR, 'static', 'assets', 'textures', 'player', 'skins', skin_path))
+        base = os.path.realpath(os.path.join(RESOURCE_DIR, 'static', 'assets', 'textures', 'player', 'skins'))
+        if candidate.startswith(base + os.sep) and os.path.isfile(candidate):
+            return send_file(candidate, conditional=True, max_age=3600)
+        abort(404)
+    for root in ASSET_PACK_DIRS:
+        zip_path = os.path.join(root, pack_id + '.zip')
+        folder = os.path.join(root, pack_id)
+        candidates = (f"assets/skins/{skin_path}", f"static/assets/skins/{skin_path}", f"assets/textures/player/skins/{skin_path}", f"static/assets/textures/player/skins/{skin_path}", f"skins/{skin_path}")
+        if os.path.isfile(zip_path):
+            try:
+                with zipfile.ZipFile(zip_path) as archive:
+                    names = set(archive.namelist())
+                    name = next((n for n in candidates if n in names), None)
+                    if name:
+                        info = archive.getinfo(name)
+                        if info.file_size > 8 * 1024 * 1024: abort(413)
+                        return send_file(io.BytesIO(archive.read(name)), mimetype=__import__('mimetypes').guess_type(name)[0] or 'application/octet-stream', max_age=3600)
+            except zipfile.BadZipFile:
+                continue
+        if os.path.isdir(folder):
+            base = os.path.realpath(folder)
+            for rel in candidates:
+                target = os.path.realpath(os.path.join(base, rel))
+                if target.startswith(base + os.sep) and os.path.isfile(target):
+                    return send_file(target, conditional=True, max_age=3600)
     abort(404)
 
 @app.route('/api/texture-packs/<pack_id>/textures/<path:asset_path>')

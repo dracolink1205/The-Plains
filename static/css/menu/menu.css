@@ -403,7 +403,7 @@ hr.divider {
 #settings-category-content .setting-description { line-height: 1.45; }
 
 
-/* 0.2.8.0 — Bedrock-inspired interface with wide panels and clear navigation. */
+/* 0.1.1.0 — Bedrock-inspired interface with wide panels and clear navigation. */
 #main-menu { align-items: flex-start; padding: 5vh 5vw; }
 #main-menu h1, #main-menu .subtitle { margin-left: 2vw; }
 .menu-container { width: min(390px, 42vw); margin-left: 2vw; gap: 9px; }

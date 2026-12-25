@@ -14,7 +14,7 @@
                 ['Structures namespacées', global.LaPlaineContentRegistries?.structures?.getAll?.().length || 0],
                 ['Types de blocs', global.LaPlaineBlockTypes?.getAll?.().length || 0]
             ];
-            const output = ['[La Plaine Diagnostics] — V0.2.8.0', ...rows.map(([name, count]) => `${name.padEnd(25)} ${count}`), `Mods chargés              ${global.LaPlaineModLoader?.getLoaded?.().length || 0}`, `Avertissements            ${(global.LaPlaineWarnings || []).length}`].join('\n');
+            const output = ['[La Plaine Diagnostics] — V0.1.1.0', ...rows.map(([name, count]) => `${name.padEnd(25)} ${count}`), `Mods chargés              ${global.LaPlaineModLoader?.getLoaded?.().length || 0}`, `Avertissements            ${(global.LaPlaineWarnings || []).length}`].join('\n');
             console.info(output); return output;
         },
         execute(command) {
@@ -28,7 +28,7 @@
             const warnings = global.LaPlaineWarnings || [];
             if (!panel || !warnings.length) return;
             panel.style.display = 'block';
-            panel.textContent = `La Plaine 0.2.8.0 — ${warnings.length} avertissement(s)\n` + warnings.map((item, index) => `${index + 1}. [${item.scope || 'jeu'}] ${item.message}`).join('\n');
+            panel.textContent = `La Plaine 0.1.1.0 — ${warnings.length} avertissement(s)\n` + warnings.map((item, index) => `${index + 1}. [${item.scope || 'jeu'}] ${item.message}`).join('\n');
         }
     };
     global.LaPlaineDiagnostics = api;

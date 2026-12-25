@@ -5,7 +5,7 @@
     <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Plains 0.1.0.0 — Armures ! — En Jeu</title>
+    <title>The Plains 0.1.1.0 — Better gen! — En Jeu</title>
     <link rel="stylesheet" href="/static/css/game/game.css">
 <style>
     #loading-overlay {
@@ -240,6 +240,7 @@
 <script src="/static/js/game/features/blocks/types/liquid.js"></script>
 <script src="/static/js/game/features/blocks/types/torch.js"></script>
 <script src="/static/js/game/core/engine.js"></script>
+<script src="/static/js/player/skin-catalog.js"></script>
 <script src="/static/js/managers/ressources/resource-manager.js"></script>
 <script src="/static/js/managers/mods/mod-loader.js"></script>
 <script src="/static/js/game/shaders/register.js"></script>
@@ -279,7 +280,7 @@
         for (const file of safeFiles(modules.blockBehaviors)) await loadScript(`/static/js/world/blocks/${encodeURIComponent(file)}`);
         for (const file of safeFiles(modules.itemBehaviors)) await loadScript(`/static/js/world/items/${encodeURIComponent(file)}`);
 
-        setStatus('Chargement des blocs YAML de The Plains 0.1.0.0...');
+        setStatus('Chargement des blocs YAML de The Plains 0.1.1.0...');
         await window.ThePlainsContent.loadBlocks();
         window.itemsRegistry?.registerBlocks();
         await window.blockRegistry?.loadCustomFiles?.(loadScript);
@@ -321,7 +322,7 @@
         window.LaPlaineDiagnostics?.display?.();
     }
     loadAll().catch(error => {
-        console.error('[The Plains 0.1.0.0] Erreur de démarrage :', error);
+        console.error('[The Plains 0.1.1.0] Erreur de démarrage :', error);
         setStatus(`Erreur de démarrage : ${error.message} (voir la console)`);
         window.LaPlaineDiagnostics?.display?.();
     });

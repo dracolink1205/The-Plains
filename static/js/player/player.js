@@ -240,7 +240,7 @@ class Player {
         this.playerParts = null;
         this.firstPersonArm = null;
         this.ridingHorse = null;
-        this.selectedSkin = 'Paul.png';
+        this.selectedSkin = localStorage.getItem('laPlaine.selectedSkin') || 'base:Paul.png';
         
         
         this.cameraMode = 0;
@@ -484,7 +484,7 @@ class Player {
             this.playerGroup.visible = this.cameraMode !== 0;
         };
         img.onerror = () => console.error('Impossible de charger le skin du joueur : ' + this.selectedSkin);
-        img.src = `/static/assets/textures/player/skins/${this.selectedSkin}`;
+        Promise.resolve(window.LaPlaineSkinCatalog?.getUrl(this.selectedSkin) || '/static/assets/textures/player/skins/Paul.png').then(url => { img.src = url; });
         this.playerGroup.visible = false;
         if (this.world?.scene) this.world.scene.add(this.playerGroup);
     }

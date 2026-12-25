@@ -1,4 +1,4 @@
-/* La Plaine 0.2.8.0 — block registry and extension API. */
+/* La Plaine 0.1.1.0 — block registry and extension API. */
 (function () {
     'use strict';
     const warnings = window.LaPlaineWarnings = window.LaPlaineWarnings || [];

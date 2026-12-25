@@ -1,4 +1,4 @@
-/* La Plaine 0.2.8.0 — lightweight engine event bus. */
+/* La Plaine 0.1.1.0 — lightweight engine event bus. */
 (function installEventBus(global) {
     'use strict';
     if (global.LaPlaineEvents) return;

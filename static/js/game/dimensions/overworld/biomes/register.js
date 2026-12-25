@@ -6,8 +6,8 @@ class OverworldBiomeRegistry {
         this.defaultBiome = null;
     }
     register(data) {
-        if (!data || typeof data.id !== 'string' || !data.id || typeof data.name !== 'string' || !data.name) {
-            console.error('Biome YAML invalide : id et name sont requis.', data);
+        if (!data || typeof data.id !== 'string' || !data.id || typeof data.name !== 'string' || !data.name || typeof data.dimension !== 'string' || !data.dimension) {
+            console.error('Biome YAML invalide : id, name et dimension sont requis.', data);
             return null;
         }
         for (const key of ['surfaceBlock','subSurfaceBlock','stoneBlock','baseHeight','elevationScale','detailScale']) {

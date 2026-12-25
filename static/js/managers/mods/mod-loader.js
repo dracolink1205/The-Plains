@@ -101,8 +101,8 @@
         for (const mod of ordered) {
             if (loaded.has(mod.id)) continue;
             const compatibility = String(mod.compatibility || '*').trim();
-            if (compatibility !== '*' && compatibility !== '0.2.8.0') {
-                report(mod.id, `Version du jeu incompatible : ${compatibility} (jeu 0.2.8.0).`);
+            if (compatibility !== '*' && compatibility !== '0.1.1.0') {
+                report(mod.id, `Version du jeu incompatible : ${compatibility} (jeu 0.1.1.0).`);
                 continue;
             }
             const entry = typeof mod.entry === 'string' ? mod.entry : 'main.js';

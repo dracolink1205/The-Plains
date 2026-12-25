@@ -1,0 +1,8 @@
+id: example_texture_pack
+name: Example Texture Pack
+version: 1.0.0
+author: The Plains Community
+description: Exemple minimal de pack de textures.
+pack-type: texture
+texture_overrides:
+  blocks/stone.png: textures/stone_alt.png

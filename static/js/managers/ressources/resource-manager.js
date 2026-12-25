@@ -103,6 +103,11 @@
         const texture = new THREE.Texture();
         texture.name = relative;
         getManifest(pack).then(manifest => {
+            const packType = String(manifest?.['pack-type'] || manifest?.pack_type || 'texture').toLowerCase();
+            if (!['all', 'texture'].includes(packType)) {
+                originalLoad.call(this, url, loaded => { if (onLoad) onLoad(loaded); }, onProgress, error => { warnTexture(url, error); if (onError) onError(error); });
+                return;
+            }
             const atlasMap = manifest && manifest.textures && manifest.textures[relative];
             const atlasName = manifest && (manifest.atlas || manifest.atlas_file);
             const mapped = mappedTexture(manifest, relative);
@@ -180,11 +185,24 @@
         const relative = url.slice(index + marker.length).split(/[?#]/, 1)[0];
         if (!relative || relative.split('/').some(part => !part || part === '.' || part === '..')) return url;
         const manifest = await getManifest(pack);
+        const packType = String(manifest?.['pack-type'] || manifest?.pack_type || 'texture').toLowerCase();
+        if (!['all', 'sounds'].includes(packType)) return url;
         const overrides = manifest?.sound_overrides || manifest?.soundOverrides || {};
         const mapped = overrides[relative] || relative;
         const clean = String(mapped).replace(/^\/?(?:static\/)?(?:assets\/)?sounds\//, '').replace(/^\//, '');
         if (!clean || clean.split('/').some(part => !part || part === '.' || part === '..')) return url;
         return `/api/asset-packs/${encodeURIComponent(pack)}/assets/sounds/${clean.split('/').map(encodeURIComponent).join('/')}`;
+    }
+
+    async function resolveTextureUrlAsync(url) {
+        const relative = textureRelativePath(url);
+        const pack = selectedPack();
+        if (!relative || pack === 'default') return url;
+        const manifest = await getManifest(pack);
+        const type = String(manifest?.['pack-type'] || manifest?.pack_type || 'texture').toLowerCase();
+        if (!['all', 'texture'].includes(type)) return url;
+        const mapped = mappedTexture(manifest, relative);
+        return `/api/asset-packs/${encodeURIComponent(pack)}/assets/${mapped.split('/').map(encodeURIComponent).join('/')}`;
     }
 
     window.LaPlaineResources = Object.freeze({
@@ -194,7 +212,8 @@
             const pack = selectedPack();
             return relative && pack !== 'default' ? packTextureUrl(pack, relative) : url;
         },
+        resolveTextureUrlAsync,
         resolveSoundUrl,
-        version: 3
+        version: 4
     });
 })();

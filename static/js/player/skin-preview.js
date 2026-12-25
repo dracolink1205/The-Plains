@@ -59,12 +59,12 @@
   }
   function setSkin(name){
     const token=++loadToken;
-    const safeName=name==='Paul.png'?'Paul.png':'Paul.png';
-    texLoader.load(`/static/assets/textures/player/skins/${encodeURIComponent(safeName)}`,loadedTexture=>{
+    const skinId = typeof name === 'string' && name.includes(':') ? name : 'base:' + (name || 'Paul.png');
+    Promise.resolve(window.LaPlaineSkinCatalog?.getUrl(skinId) || '/static/assets/textures/player/skins/Paul.png').then(url => texLoader.load(url,loadedTexture=>{
       if(token!==loadToken){loadedTexture.dispose();return;}
       const source=loadedTexture.image;
       if(!source || !source.complete || !source.naturalWidth){
-        console.warn('[La Plaine] Atlas de skin invalide :',safeName); loadedTexture.dispose(); return;
+        console.warn('[La Plaine] Atlas de skin invalide :',skinId); loadedTexture.dispose(); return;
       }
       try {
         clearModel();
@@ -77,8 +77,8 @@
       } catch(error){ clearModel(); console.error('[La Plaine] Impossible de construire l’aperçu du skin :',error); }
       finally { loadedTexture.dispose(); }
     },undefined,error=>{
-      if(token===loadToken) console.warn('[La Plaine] Impossible de charger le skin',safeName,error);
-    });
+      if(token===loadToken) console.warn('[La Plaine] Impossible de charger le skin',skinId,error);
+    }));
   }
   function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
   if(window.ResizeObserver) new ResizeObserver(resize).observe(canvas); else window.addEventListener('resize',resize);

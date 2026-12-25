@@ -2,7 +2,7 @@
 (function (global) {
     'use strict';
     const engine = {
-        version: '0.1.0.0',
+        version: '0.1.1.0',
         events: global.LaPlaineEvents,
         lifecycle: global.LaPlaineLifecycle,
         updates: global.LaPlaineUpdateManager,

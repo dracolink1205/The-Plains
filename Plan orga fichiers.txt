@@ -1,0 +1,4 @@
+Je propose de remplacer certains dossiers par des ZIP pour compresser le jeu, et simplifier l'import sur GitHub, les dossiers concernés prévus sont :
+assets/ qui sera remplacé par assets.zip
+Et voilà
+Prévus pour la 0.1.1.0 de The Plains.

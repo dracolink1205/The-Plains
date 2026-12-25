@@ -4,7 +4,7 @@
     <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Plains 0.1.0.0 — Armures ! — Menu</title>
+    <title>The Plains 0.1.1.0 — Better gen! — Menu</title>
     <link rel="stylesheet" href="/static/css/menu/menu.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
 
     <div id="main-menu">
         <h1>The Plains</h1>
-        <p class="subtitle">The first version</p>
+        <p class="subtitle">Better gen!</p>
 
         <div class="menu-container">
             <button id="btn-play" class="btn-menu primary">JOUER</button>
@@ -30,7 +30,7 @@
             <div class="modal-header"><h3>Choisir un skin</h3><button id="btn-close-skins" class="modal-close" aria-label="Fermer">X</button></div>
             <div class="skin-picker-layout">
                 <div class="skin-preview-wrap"><canvas id="skin-preview-canvas" width="300" height="340"></canvas><p id="skin-preview-name">Paul 1</p><small>Fais glisser pour tourner le modèle</small></div>
-                <div class="skin-picker-side"><p>Variantes de Paul disponibles</p><div id="skin-grid" class="skin-grid"></div><p class="setting-description">Le skin sélectionné sera utilisé au prochain lancement d'un monde.</p></div>
+                <div class="skin-picker-side"><p>Skins disponibles</p><div id="skin-grid" class="skin-grid"></div><p class="setting-description">Le skin sélectionné sera utilisé au prochain lancement d'un monde.</p></div>
             </div>
             <div class="world-actions"><button id="btn-skins-done" class="btn-menu small primary">VALIDER</button></div>
         </div>
@@ -220,11 +220,12 @@
         </div>
     </div>
 
-    <div class="version-tag">The Plains · V0.2.8.0 — Armures !</div>
+    <div class="version-tag">The Plains · V0.1.1.0 — Better gen!</div>
 
     <script src="/static/libs/three-r128.min.js"></script>
     <script src="/static/libs/addons-r128/OrbitControls-r128.js"></script>
     <script src="/static/js/game/core/events.js"></script>
+    <script src="/static/js/player/skin-catalog.js"></script>
     <script src="/static/js/player/skin-preview.js"></script>
     <script src="/static/js/managers/sound-manager/sound.js"></script>
     <script src="/static/js/managers/mods/mod-loader.js"></script>

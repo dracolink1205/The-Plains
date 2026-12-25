@@ -1,4 +1,4 @@
-# Architecture — La Plaine 0.2.8.0
+# Architecture — La Plaine 0.1.1.0
 
 - `core/events.js`: synchronous event bus; `LaPlaineAPI.on/emit` forwards to it.
 - `core/lifecycle.js`: dependency-ordered initialization and reverse disposal for engine modules.

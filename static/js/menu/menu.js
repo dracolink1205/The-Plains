@@ -318,17 +318,23 @@ async function loadWorlds() {
 }
 
 const skinGrid = document.getElementById('skin-grid');
-const skinNames = ['Paul.png'];
-let selectedSkin = localStorage.getItem('laPlaine.selectedSkin') === 'Paul.png' ? 'Paul.png' : 'Paul.png';
-function renderSkinChoices() {
-    if (!skinGrid) return; skinGrid.replaceChildren();
-    skinNames.forEach((name,i)=>{
-        const button=document.createElement('button'); button.type='button'; button.className='skin-choice'+(name===selectedSkin?' selected':'');
-        const img=document.createElement('img'); img.src=`/static/assets/textures/player/skins/${name}`; img.alt='Skin Paul';
-        const label=document.createElement('span'); label.textContent='Paul'; button.append(img,label);
-        button.addEventListener('click',()=>{selectedSkin=name;localStorage.setItem('laPlaine.selectedSkin',name);renderSkinChoices();window.LaPlaineSkinPreview?.setSkin(name);document.getElementById('skin-preview-name').textContent='Paul';});
+let skinEntries = [{ id: 'base:Paul.png', name: 'Paul', url: '/static/assets/textures/player/skins/Paul.png' }];
+let selectedSkin = localStorage.getItem('laPlaine.selectedSkin') || 'base:Paul.png';
+async function renderSkinChoices() {
+    if (!skinGrid) return;
+    skinEntries = await (window.LaPlaineSkinCatalog?.load() || Promise.resolve(skinEntries));
+    if (!skinEntries.some(item => item.id === selectedSkin)) selectedSkin = 'base:Paul.png';
+    skinGrid.replaceChildren();
+    skinEntries.forEach(item => {
+        const button=document.createElement('button'); button.type='button'; button.className='skin-choice'+(item.id===selectedSkin?' selected':'');
+        const img=document.createElement('img'); img.src=item.url; img.alt='Skin '+item.name; img.loading='lazy';
+        const label=document.createElement('span'); label.textContent=item.name;
+        button.append(img,label);
+        button.addEventListener('click',()=>{selectedSkin=item.id;localStorage.setItem('laPlaine.selectedSkin',selectedSkin);renderSkinChoices();window.LaPlaineSkinPreview?.setSkin(selectedSkin);document.getElementById('skin-preview-name').textContent=item.name;});
         skinGrid.appendChild(button);
     });
+    const selected = skinEntries.find(item => item.id === selectedSkin) || skinEntries[0];
+    if (selected) { window.LaPlaineSkinPreview?.setSkin(selected.id); const name=document.getElementById('skin-preview-name'); if(name) name.textContent=selected.name; }
 }
 btnSkins?.addEventListener('click',()=>{closeAllModals();skinsModal.style.display='block';renderSkinChoices();window.LaPlaineSkinPreview?.setSkin(selectedSkin);});
 document.getElementById('btn-close-skins')?.addEventListener('click',closeAllModals);
