@@ -17,6 +17,7 @@ Le nom complet de cette version est :
   Partie 1 : les biomes
   Branche 0 : principale 
 
+Mais aussi, j'ajoute des documents !, pour l'instant, pas beaucoup, et ils risque de changer, mais bon, c'est déjà ça.
 # Le but de l'update :
 C'est d'ajouter des biomes, pleins de biomes, originaux ou pas.
 Mais aussi de corriger des bugs, et d'ajouter des options de customisations.
