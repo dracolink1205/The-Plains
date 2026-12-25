@@ -1,5 +1,6 @@
+dimension: overworld
 id: plaine_enneigee
-name: "Plaine Enneigée"
+name: Plaine Enneigée
 surfaceBlock: 13
 subSurfaceBlock: 2
 stoneBlock: 1

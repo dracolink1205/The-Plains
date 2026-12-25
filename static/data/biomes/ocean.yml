@@ -1,5 +1,6 @@
+dimension: overworld
 id: ocean
-name: "Océan"
+name: Océan
 surfaceBlock: 9
 subSurfaceBlock: 9
 stoneBlock: 1

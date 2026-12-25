@@ -1,5 +1,6 @@
+dimension: overworld
 id: foret
-name: "Forêt"
+name: Forêt
 surfaceBlock: 3
 subSurfaceBlock: 2
 stoneBlock: 1
